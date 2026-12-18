@@ -20,6 +20,8 @@
 #include <unistd.h>
 #include <sys/ioctl.h>
 #include <assert.h>
+#include <errno.h>
+#include <fcntl.h>
 
 #include <algorithm>
 #include <iostream>
@@ -52,6 +54,7 @@ public:
         termKey(nullptr),
         termKeyReadTimeoutId(0),
         stdinPollSource(0),
+        resizePipeSource(0),
         mouseEnabled(false),
         mouseDoubleClickInterval(300),
         mouseDoubleClickTimeExpired(true),
@@ -61,7 +64,11 @@ public:
         mainWindow(nullptr),
         grabbedFocusWindow(nullptr),
         runningOnXTerm(false),
-        colorSchemeTree(nullptr) {}
+        colorSchemeTree(nullptr)
+    {
+        resizePipeFds[0] = -1;
+        resizePipeFds[1] = -1;
+    }
 
     bool useColors;
 
@@ -70,8 +77,13 @@ public:
     TermKey *termKey;
     int termKeyReadTimeoutId;
     int stdinPollSource;
+    int resizePipeFds[2];
+    guint resizePipeSource;
+    static int resizePipeWriteFd;
     static gboolean stdinEvent(GIOChannel *iochan, GIOCondition cond, gpointer data);
+    static gboolean resizeEvent(GIOChannel *iochan, GIOCondition cond, gpointer data);
     static gboolean readKeyAfterTimeout(gpointer data);
+    void handleResize();
     void sendKeyPressedEvent(const TermKeyKey& key);
 
     bool mouseEnabled;
@@ -100,7 +112,16 @@ public:
 };
 } // ncxmms2
 
+int ncxmms2::ApplicationPrivate::resizePipeWriteFd = -1;
+
 namespace {
+
+void setNonBlocking(int fd)
+{
+    const int flags = fcntl(fd, F_GETFL, 0);
+    if (flags >= 0)
+        fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+}
 
 json_value * JsonFindObject(const json_value *root, const char *name)
 {
@@ -184,6 +205,20 @@ Application::Application(bool useColors, bool mouseEnable) :
         start_color();
         use_default_colors();
     }
+
+    // Signal handlers can't safely modify curses state or redraw windows,
+    // so SIGWINCH only wakes up the main loop through a self-pipe.
+    if (pipe(d->resizePipeFds) < 0)
+        throw std::runtime_error(std::string("Can't create SIGWINCH pipe: ")
+                                 .append(std::strerror(errno)));
+    setNonBlocking(d->resizePipeFds[0]);
+    setNonBlocking(d->resizePipeFds[1]);
+    ApplicationPrivate::resizePipeWriteFd = d->resizePipeFds[1];
+    GIOChannel *resizeChan = g_io_channel_unix_new(d->resizePipeFds[0]);
+    d->resizePipeSource = g_io_add_watch(resizeChan,
+                                         GIOCondition(G_IO_IN | G_IO_HUP | G_IO_ERR),
+                                         ApplicationPrivate::resizeEvent, d.get());
+    g_io_channel_unref(resizeChan);
 
     //Install signal handler
     signal(SIGINT,   ApplicationPrivate::signalHandler);
@@ -560,16 +595,48 @@ void ApplicationPrivate::signalHandler(int signal)
     }
 }
 
+gboolean ApplicationPrivate::resizeEvent(GIOChannel *iochan, GIOCondition cond, gpointer data)
+{
+    NCXMMS2_UNUSED(iochan);
+
+    ApplicationPrivate *p = static_cast<ApplicationPrivate*>(data);
+    char buffer[64];
+    while (read(p->resizePipeFds[0], buffer, sizeof(buffer)) > 0) {
+    }
+
+    if (cond & (G_IO_HUP | G_IO_ERR))
+        return FALSE;
+
+    p->handleResize();
+    return TRUE;
+}
+
+void ApplicationPrivate::handleResize()
+{
+    struct winsize size;
+    if (ioctl(fileno(stdout), TIOCGWINSZ, &size) < 0
+        || size.ws_row <= 0 || size.ws_col <= 0) {
+        return;
+    }
+
+    resizeterm(size.ws_row, size.ws_col);
+
+    if (mainWindow)
+        mainWindow->resize(Size(size.ws_col, size.ws_row));
+}
+
 void ApplicationPrivate::resizeSignalHandler(int signal)
 {
     NCXMMS2_UNUSED(signal);
 
-    struct winsize size;
-    ioctl(fileno(stdout), TIOCGWINSZ, (char*)&size);
-    resizeterm(size.ws_row, size.ws_col);
+    if (resizePipeWriteFd < 0)
+        return;
 
-    if (Application::inst && Application::inst->d->mainWindow)
-        Application::inst->d->mainWindow->resize(Size(size.ws_col, size.ws_row));
+    const int savedErrno = errno;
+    const char byte = 1;
+    const ssize_t result = write(resizePipeWriteFd, &byte, 1);
+    NCXMMS2_UNUSED(result);
+    errno = savedErrno;
 }
 
 Application::~Application()
@@ -580,6 +647,14 @@ Application::~Application()
         g_source_remove(d->termKeyReadTimeoutId);
 
     g_source_remove(d->stdinPollSource);
+    if (d->resizePipeSource)
+        g_source_remove(d->resizePipeSource);
+
+    ApplicationPrivate::resizePipeWriteFd = -1;
+    if (d->resizePipeFds[0] >= 0)
+        close(d->resizePipeFds[0]);
+    if (d->resizePipeFds[1] >= 0)
+        close(d->resizePipeFds[1]);
 
     if (g_main_loop_is_running(d->mainLoop))
         g_main_loop_quit(d->mainLoop);
