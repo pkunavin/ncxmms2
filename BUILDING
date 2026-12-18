@@ -9,6 +9,10 @@ libncursesw5-dev
 libglib2.0-dev
 libxmmsclient-dev
 libxmmsclient-glib-dev
+libsoup3.0-dev
+    Optional (album cover rendering):
+libcaca-dev
+libimlib2-dev
 
     Build process is straightforward:
 $ git clone git://github.com/pkunavin/ncxmms2.git

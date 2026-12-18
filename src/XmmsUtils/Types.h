@@ -50,10 +50,12 @@ public:
     {
         None,
         Int,
-        String
+        String,
+        Binary
     };
     
     Type type() const;
+    std::string binaryData() const;
     
     template <typename T>
     T value(T defaultValue = T()) const

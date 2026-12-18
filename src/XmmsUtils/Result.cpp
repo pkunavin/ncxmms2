@@ -117,6 +117,18 @@ void xmms2::detail::decodeValue(xmmsv_t *value,
 }
 
 void xmms2::detail::decodeValue(xmmsv_t *value,
+                                const std::function<void (const Expected<std::string>&)>& callback)
+{
+    const unsigned char *data = nullptr;
+    unsigned int size = 0;
+    if (!xmmsv_get_bin(value, &data, &size)) {
+        callback(Error("xmmsv_get_bin failed"));
+        return;
+    }
+    callback(std::string(reinterpret_cast<const char *>(data), size));
+}
+
+void xmms2::detail::decodeValue(xmmsv_t *value,
                                 const std::function<void (const Expected<Collection>&)>& callback)
 {
     xmmsv_coll_t *coll;

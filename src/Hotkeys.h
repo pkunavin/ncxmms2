@@ -131,6 +131,13 @@ enum
 };
 }
 
+namespace NowPlaying {
+enum
+{
+    Activate = '0'
+};
+}
+
 } // Screens
 } // Hotkeys
 } // ncxmms2

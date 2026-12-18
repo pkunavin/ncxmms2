@@ -39,6 +39,7 @@ HelpBrowser::HelpBrowser(const Rectangle& rect, Window *parent) :
         {"Playlists browser",         Hotkeys::Screens::PlaylistsBrowser::Activate      },
         {"Equalizer",                 Hotkeys::Screens::Equalizer::Activate             },
         {"Visualizer",                Hotkeys::Screens::Visualizer::Activate            },
+        {"Now playing",               Hotkeys::Screens::NowPlaying::Activate           },
         {nullptr, 0}
     };
 

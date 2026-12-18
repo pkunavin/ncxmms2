@@ -45,6 +45,7 @@ public:
         StackedPlaylistsBrowser,
         StackedEqualizerWindow,
         StackedVisualizerWindow,
+        StackedNowPlayingWindow,
         StackedSongInfoWindow
     };
 

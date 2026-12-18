@@ -17,74 +17,37 @@
 #ifndef VISUALIZERWINDOW_H
 #define VISUALIZERWINDOW_H
 
-#include <memory>
 #include <string>
-#include <vector>
 
-#include "../lib/Colors.h"
+#include "../Visualizer/SpectrumVisualizer.h"
 #include "../lib/Window.h"
 
 namespace ncxmms2 {
 
-namespace xmms2 {
-class VisualizationClient;
-}
-
-class Painter;
 class Timer;
 
 class VisualizerWindow : public Window
 {
 public:
-    VisualizerWindow(const std::string& ipcPath, const Rectangle& rect, Window *parent = nullptr);
+    VisualizerWindow(const std::string& ipcPath, const Rectangle& rect,
+                     Window *parent = nullptr);
     ~VisualizerWindow();
+
+    virtual void keyPressedEvent(const KeyEvent& keyEvent);
 
 protected:
     virtual void paint(const Rectangle& rect);
     virtual void showEvent();
 
 private:
-    enum
-    {
-        BandsNumber = 16,
-        HistoryFrames = 4096,
-        SpectrumFftSize = HistoryFrames,
-        SpectrumBins = SpectrumFftSize / 2,
-        PcmSamples = 1024,
-        MaxPendingChunks = 512
-    };
-
-    std::string m_ipcPath;
-    std::unique_ptr<xmms2::VisualizationClient> m_visualizationClient;
+    SpectrumVisualizer m_spectrum;
     Timer *m_refreshTimer;
-    int m_fps;
-    float m_peakFalloff;
-    int m_idleTicks;
     int m_noDataTicks;
-    bool m_gotData;
     bool m_showHint;
     std::string m_errorMessage;
 
-    std::vector<short> m_leftHistory;
-    std::vector<short> m_rightHistory;
-    std::vector<float> m_window;
-    std::vector<float> m_leftBarHeights;
-    std::vector<float> m_rightBarHeights;
-    std::vector<float> m_leftPeaks;
-    std::vector<float> m_rightPeaks;
-    std::vector<int> m_bandFirstBins;
-    std::vector<int> m_bandLastBins;
-
-    void initializeVisualization();
     void updateSpectrum();
-    void appendPcm(const short *pcm, int samples);
-    void updateBarHeights(bool newData);
-    void computeBandLevels(const short *samples, float *levels);
-    void drawBar(Painter& painter, int x, int width, float level, float peak,
-                 int height);
     void stopWithError(const std::string& message);
-    Color barColor(int row, int height) const;
-    Color barPeakColor() const;
 };
 } // ncxmms2
 

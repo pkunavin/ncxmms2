@@ -3,4 +3,6 @@
 
 #define CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}"
 
+#cmakedefine01 HAVE_COVER_ART
+
 #endif // CONFIG_H_IN

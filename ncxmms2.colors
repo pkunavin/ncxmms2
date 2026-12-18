@@ -27,7 +27,7 @@
 //  "PlaylistsBrowser", "PlaylistsListView", "PlaylistView", 
 //  "PlaybackProgressBar", "PlaybackStatusWindow", "QuestionWindow",
 //  "StatusMessageWindow", "EqualizerBandsWindow", "EqualizerPreampWindow",
-//  "HelpBrowser", "SongInfoWindow".
+//  "HelpBrowser", "SongInfoWindow", "NowPlayingWindow".
 //
 // VisualizerWindow has four additional roles used to color the bars:
 //  "BarLow"  - color of the bottom part of the bars,

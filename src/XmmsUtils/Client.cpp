@@ -521,6 +521,12 @@ xmms2::VoidResult xmms2::Client::medialibAddEntry(const std::string& url)
     return {d->m_connection, xmmsc_medialib_add_entry(d->m_connection, url.c_str())};
 }
 
+xmms2::BinaryResult xmms2::Client::bindataRetrieve(const std::string& hash)
+{
+    CLIENT_CHECK_CONNECTION;
+    return {d->m_connection, xmmsc_bindata_retrieve(d->m_connection, hash.c_str())};
+}
+
 xmms2::VoidResult xmms2::Client::collectionRename(const std::string& oldName, const std::string& newName,
                                                   const std::string& kind)
 {

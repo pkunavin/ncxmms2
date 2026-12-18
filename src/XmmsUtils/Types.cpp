@@ -32,8 +32,19 @@ xmms2::Variant::Type xmms2::Variant::type() const
     switch (xmmsv_get_type(m_value)) {
         case XMMSV_TYPE_INT32:  return Type::Int;
         case XMMSV_TYPE_STRING: return Type::String;
+        case XMMSV_TYPE_BIN:    return Type::Binary;
         default:                return Type::None;
     }
+}
+
+std::string xmms2::Variant::binaryData() const
+{
+    const unsigned char *data = nullptr;
+    unsigned int size = 0;
+    if (m_value && xmmsv_get_bin(m_value, &data, &size)) {
+        return std::string(reinterpret_cast<const char *>(data), size);
+    }
+    return std::string();
 }
 
 void xmms2::Variant::getValue(int *value) const
