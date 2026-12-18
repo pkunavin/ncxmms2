@@ -183,6 +183,7 @@ void decodeValue(xmmsv_t *value, const std::function<void (const Expected<int>&)
 void decodeValue(xmmsv_t *value, const std::function<void (const Expected<PlaybackStatus>&)>& callback);
 void decodeValue(xmmsv_t *value, const std::function<void (const Expected<PropDict>&)>& callback);
 void decodeValue(xmmsv_t *value, const std::function<void (const Expected<StringRef>&)>& callback);
+void decodeValue(xmmsv_t *value, const std::function<void (const Expected<std::string>&)>& callback);
 void decodeValue(xmmsv_t *value, const std::function<void (const Expected<Collection>&)>& callback);
 void decodeValue(xmmsv_t *value, const std::function<void (const PlaylistChangeEvent&)>& callback);
 void decodeValue(xmmsv_t *value, const std::function<void (const CollectionChangeEvent&)>& callback);
@@ -316,6 +317,7 @@ typedef Result<const Expected<PlaybackStatus>&>  PlaybackStatusResult;
 typedef Result<const Expected<Dict>&>            DictResult;
 typedef Result<const Expected<PropDict>&>        PropDictResult;
 typedef Result<const Expected<StringRef>&>       StringResult;
+typedef Result<const Expected<std::string>&>     BinaryResult;
 typedef Result<const Expected<List<int>>&>       IntListResult;
 typedef Result<const Expected<List<StringRef>>&> StringListResult;
 typedef Result<const Expected<List<Dict>>&>      DictListResult;

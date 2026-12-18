@@ -25,6 +25,7 @@
 #include "../FileSystemBrowser/ServerSideBrowser.h"
 #include "../EqualizerWindow/EqualizerWindow.h"
 #include "../VisualizerWindow/VisualizerWindow.h"
+#include "../NowPlayingWindow/NowPlayingWindow.h"
 #include "../MedialibBrowser/MedialibBrowser.h"
 #include "../PlaylistsBrowser/PlaylistsBrowser.h"
 #include "../SongInfoWindow/SongInfoWindow.h"
@@ -67,6 +68,7 @@ MainWindow::MainWindow(xmms2::Client *xmmsClient, const std::string& ipcPath) :
         {StackedPlaylistsBrowser,  new PlaylistsBrowser      (m_xmmsClient, stackedSubWinRect, m_stackedWindow)},
         {StackedEqualizerWindow,   new EqualizerWindow       (m_xmmsClient, stackedSubWinRect, m_stackedWindow)},
         {StackedVisualizerWindow,  new VisualizerWindow      (ipcPath, stackedSubWinRect, m_stackedWindow)},
+        {StackedNowPlayingWindow,  new NowPlayingWindow      (m_xmmsClient, ipcPath, stackedSubWinRect, m_stackedWindow)},
         {StackedSongInfoWindow,    new SongInfoWindow        (m_xmmsClient, stackedSubWinRect, m_stackedWindow)}
     };
 
@@ -76,7 +78,7 @@ MainWindow::MainWindow(xmms2::Client *xmmsClient, const std::string& ipcPath) :
         m_stackedWindow->addWindow(window);
         window->nameChanged_Connect(&MainWindow::handleStackedWindowNameChanged, this, stackedWindow, std::placeholders::_1);
     }
-    setVisibleScreen(StackedPlaylistWindow);
+    setVisibleScreen(StackedNowPlayingWindow);
     
     auto *plsView = static_cast<PlaylistView*>(m_stackedWindow->window(StackedPlaylistWindow));
     plsView->showSongInfo_Connect(&MainWindow::showSongInfo, this);
@@ -130,6 +132,10 @@ void MainWindow::keyPressedEvent(const KeyEvent& keyEvent)
 
         case Hotkeys::Screens::Visualizer::Activate:
             setVisibleScreen(StackedVisualizerWindow);
+            break;
+
+        case Hotkeys::Screens::NowPlaying::Activate:
+            setVisibleScreen(StackedNowPlayingWindow);
             break;
             
         case Hotkeys::Playback::Toggle:

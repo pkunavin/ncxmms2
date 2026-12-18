@@ -174,14 +174,16 @@ void Painter::setBlink(bool blink)
 void Painter::setColor(Color color)
 {
     d->color = color;
-    wattron(d->cursesWin, COLOR_PAIR(PainterPrivate::getColorPair(d->color, d->backgroundColor)));
+    wcolor_set(d->cursesWin,
+               PainterPrivate::getColorPair(d->color, d->backgroundColor), nullptr);
     wbkgdset(d->cursesWin, COLOR_PAIR(PainterPrivate::getColorPair(d->color, d->backgroundColor)));
 }
 
 void Painter::setBackgroundColor(Color color)
 {
     d->backgroundColor = color;
-    wattron(d->cursesWin, COLOR_PAIR(PainterPrivate::getColorPair(d->color, d->backgroundColor)));
+    wcolor_set(d->cursesWin,
+               PainterPrivate::getColorPair(d->color, d->backgroundColor), nullptr);
     wbkgdset(d->cursesWin, COLOR_PAIR(PainterPrivate::getColorPair(d->color, d->backgroundColor)));
 }
 
@@ -189,7 +191,8 @@ void Painter::setColorPair(Color foreground, Color background)
 {
     d->color = foreground;
     d->backgroundColor = background;
-    wattron(d->cursesWin, COLOR_PAIR(PainterPrivate::getColorPair(d->color, d->backgroundColor)));
+    wcolor_set(d->cursesWin,
+               PainterPrivate::getColorPair(d->color, d->backgroundColor), nullptr);
     wbkgdset(d->cursesWin, COLOR_PAIR(PainterPrivate::getColorPair(d->color, d->backgroundColor)));
 }
 
