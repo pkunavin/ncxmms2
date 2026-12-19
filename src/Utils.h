@@ -18,6 +18,7 @@
 #define UTILS_H
 
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "../3rdparty/tinyformat/tinyformat.h"
@@ -34,7 +35,7 @@ enum class FileType
     Unknown
 };
 
-FileType getFileType(const std::string& path);
+FileType getFileType(std::string_view path);
 
 template <typename... Args>
 std::string format(const char *fmt, Args&&... args)

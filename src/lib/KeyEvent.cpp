@@ -132,5 +132,5 @@ std::string KeyEvent::keyName() const
         }
     }
 
-    return std::move(name);
+    return name;
 }

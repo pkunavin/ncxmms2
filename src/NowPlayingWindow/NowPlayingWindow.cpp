@@ -862,7 +862,7 @@ void NowPlayingWindow::handleItunesData(const std::string& data)
     m_mbInfo.date = releaseDate;
     
     std::string artworkUrl = jsonObjectString(bestResult, "artworkUrl100");
-    const std::string::size_type sizePos = artworkUrl.find("/100x100bb");
+    const auto sizePos = artworkUrl.find("/100x100bb");
     if (sizePos != std::string::npos)
         artworkUrl.replace(sizePos, 10, "/600x600bb");
     

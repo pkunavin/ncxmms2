@@ -114,32 +114,32 @@ void ListView::setModel(ListModel *model)
 
         d->modelConnections.push_back(
             model->reset_Connect(
-                std::bind(&ListViewPrivate::reset, d.get())
+                std::bind_front(&ListViewPrivate::reset, d.get())
         ));
 
         d->modelConnections.push_back(
             model->itemsChanged_Connect(
-                std::bind(&ListViewPrivate::itemsChanged, d.get(), std::placeholders::_1, std::placeholders::_2)
+                std::bind_front(&ListViewPrivate::itemsChanged, d.get())
         ));
 
         d->modelConnections.push_back(
             model->itemAdded_Connect(
-                std::bind(&ListViewPrivate::itemAdded, d.get())
+                std::bind_front(&ListViewPrivate::itemAdded, d.get())
         ));
 
         d->modelConnections.push_back(
             model->itemInserted_Connect(
-                std::bind(&ListViewPrivate::itemInserted, d.get(), std::placeholders::_1)
+                std::bind_front(&ListViewPrivate::itemInserted, d.get())
         ));
 
         d->modelConnections.push_back(
             model->itemRemoved_Connect(
-                std::bind(&ListViewPrivate::itemRemoved, d.get(), std::placeholders::_1)
+                std::bind_front(&ListViewPrivate::itemRemoved, d.get())
         ));
 
         d->modelConnections.push_back(
             model->itemMoved_Connect(
-                std::bind(&ListViewPrivate::itemMoved, d.get(), std::placeholders::_1, std::placeholders::_2)
+                std::bind_front(&ListViewPrivate::itemMoved, d.get())
         ));
     }
     d->reset();

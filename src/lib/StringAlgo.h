@@ -17,8 +17,8 @@
 #ifndef STRINGALGO_H
 #define STRINGALGO_H
 
-#include <glib.h>
 #include <string>
+#include <string_view>
 #include <cstring>
 
 #include "ncxmms2.h"
@@ -26,30 +26,9 @@
 namespace ncxmms2 {
 
 template <char... Args>
-struct IsAnyOfImpl;
-
-template <char Arg, char... Args>
-struct IsAnyOfImpl<Arg, Args...>
+constexpr bool isAnyOf(char ch) noexcept
 {
-    static bool isAnyOf(char ch)
-    {
-        return ch == Arg || IsAnyOfImpl<Args...>::isAnyOf(ch);
-    }
-};
-
-template <>
-struct IsAnyOfImpl<>
-{
-    static bool isAnyOf(char)
-    {
-        return false;
-    }
-};
-
-template <char... Args>
-bool isAnyOf(char ch)
-{
-    return IsAnyOfImpl<Args...>::isAnyOf(ch);
+    return ((ch == Args) || ...);
 }
 
 /*   readUntil returns a pointer to a first occurrence of the any of the characters
@@ -121,43 +100,25 @@ void forEachLine(const char *text, Function f)
 }
 
 // Checks whether the string str begins with prefix
-inline bool startsWith(const char *str, const char *prefix)
+inline constexpr bool startsWith(std::string_view str, std::string_view prefix) noexcept
 {
-    return g_str_has_prefix(str, prefix);
+    return str.starts_with(prefix);
 }
 
-inline bool startsWith(const std::string& str, const char *prefix)
+inline constexpr bool startsWith(std::string_view str, char prefix) noexcept
 {
-    return startsWith(str.c_str(), prefix);
-}
-
-inline bool startsWith(const char *str, char prefix)
-{
-    return str[0] == prefix;
-}
-
-inline bool startsWith(const std::string& str, char prefix)
-{
-    return startsWith(str.c_str(), prefix);
+    return str.starts_with(prefix);
 }
 
 // Checks whether the string str ends with suffix
-inline bool endsWith(const char *str, const char *suffix)
+inline constexpr bool endsWith(std::string_view str, std::string_view suffix) noexcept
 {
-    return g_str_has_suffix(str, suffix);
+    return str.ends_with(suffix);
 }
 
-inline bool endsWith(const std::string& str, const char *suffix)
+inline constexpr bool endsWith(std::string_view str, char suffix) noexcept
 {
-    return endsWith(str.c_str(), suffix);
-}
-
-inline bool endsWith(const std::string& str, char suffix)
-{
-    if (str.empty())
-        return false;
-    
-    return str.back() == suffix;
+    return str.ends_with(suffix);
 }
 
 // Converts a string to ASCII lower case

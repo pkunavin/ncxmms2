@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <cstdio>
 #include <cstdlib>
@@ -360,8 +361,8 @@ std::shared_ptr<const Palette> Application::getPalette(const std::string&       
     // At this point we have custom palette, old palette is used as initial
     // (custom palette doesn'thave to change all roles) or creat new if emtpty pointer is passed
     std::unique_ptr<Palette> palette = oldPalette
-                                       ? make_unique<Palette>(*oldPalette)
-                                       : make_unique<Palette>();
+                                       ? std::make_unique<Palette>(*oldPalette)
+                                       : std::make_unique<Palette>();
     
     static const std::map<std::string, int> standartRolesMap =
     {

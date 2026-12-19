@@ -202,6 +202,9 @@ protected:
     friend class Connection;
 };
 
+template <typename T>
+concept ObjectDerived = std::is_base_of_v<Object, T>;
+
 template <typename F, typename T>
 class MemFnBindImpl
 {
@@ -272,9 +275,8 @@ public:
         return conn;
     }
     
-    template <typename T>
-    typename std::enable_if<std::is_base_of<Object, T>::value, Connection>::type
-    connect(void (T::*func)(Args...), T *obj)
+    template <ObjectDerived T>
+    Connection connect(void (T::*func)(Args...), T *obj)
     {
         Connection conn = connect(memFnBind(func, obj));
         obj->registerConnection(conn);
@@ -282,15 +284,15 @@ public:
     }
     
     template <typename T>
-    typename std::enable_if<!std::is_base_of<Object, T>::value, Connection>::type
-    connect(void (T::*func)(Args...), T *obj)
+    requires (!ObjectDerived<T>)
+    Connection connect(void (T::*func)(Args...), T *obj)
     {
         return connect(memFnBind(func, obj));
     }
     
     template <typename T, typename... Signature, typename T0, typename... Ts>
-    typename std::enable_if<std::is_base_of<Object, T>::value, Connection>::type
-    connect(void (T::*func)(Signature...), T *obj, T0&& t0, Ts&&... ts)
+    requires ObjectDerived<T>
+    Connection connect(void (T::*func)(Signature...), T *obj, T0&& t0, Ts&&... ts)
     {
         Connection conn = connect(std::bind(func, obj, std::forward<T0>(t0), std::forward<Ts>(ts)...));
         obj->registerConnection(conn);
@@ -298,8 +300,8 @@ public:
     }
     
     template <typename T, typename... Signature, typename T0, typename... Ts>
-    typename std::enable_if<!std::is_base_of<Object, T>::value, Connection>::type
-    connect(void (T::*func)(Signature...), T *obj, T0&& t0, Ts&&... ts)
+    requires (!ObjectDerived<T>)
+    Connection connect(void (T::*func)(Signature...), T *obj, T0&& t0, Ts&&... ts)
     {
         return connect(std::bind(func, obj, std::forward<T0>(t0), std::forward<Ts>(ts)...));
     }

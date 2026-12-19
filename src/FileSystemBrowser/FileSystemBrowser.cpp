@@ -171,7 +171,7 @@ void FileSystemBrowser::activePlaylistPlayItem(int item)
 
 void FileSystemBrowser::activePlaylistPlayFile(const std::string& url)
 {
-    getMedialibIdForFile(url, [this](const xmms2::Expected<int>& id)
+    getMedialibIdForFile(url, [this](const auto& id)
     {
         if (id.isValid() && id.value() > 0) {
             m_xmmsClient->playlistPlayId(m_xmmsClient->playlistCurrentActive(), id.value());
@@ -183,7 +183,7 @@ void FileSystemBrowser::activePlaylistPlayFile(const std::string& url)
 
 void FileSystemBrowser::activePlaylistPlayPlaylistFile(const std::string& url)
 {
-    m_xmmsClient->collectionGetIdListFromPlaylistFile(url)([this](const xmms2::Expected<xmms2::Collection>& idlist)
+    m_xmmsClient->collectionGetIdListFromPlaylistFile(url)([this](const auto& idlist)
     {
         if (idlist.isError()) {
             NCXMMS2_LOG_ERROR("%s", idlist.error());
@@ -202,7 +202,7 @@ void FileSystemBrowser::activePlaylistPlayPlaylistFile(const std::string& url)
 
 void FileSystemBrowser::askChangeDirectory()
 {
-    auto resultCallback = [this](const std::string& path, LineEdit::Result result)
+    auto resultCallback = [this](const auto& path, auto result)
     {
         if (result == LineEdit::Result::Accepted)
             cd(path);
@@ -233,7 +233,7 @@ void FileSystemBrowser::getFileIdAndShowSongInfo()
 
     assert(item >= 0 && item < fsModel()->itemsCount());
     const std::string url = fsModel()->fileUrl(item);
-    getMedialibIdForFile(url, [this](const xmms2::Expected<int>& id)
+    getMedialibIdForFile(url, [this](const auto& id)
     {
         if (id.isValid() && id.value() > 0) {
             showSongInfo(id.value());
@@ -245,11 +245,11 @@ void FileSystemBrowser::getFileIdAndShowSongInfo()
 
 void FileSystemBrowser::getMedialibIdForFile(const std::string& url, const std::function<void (const xmms2::Expected<int>&)>& callback)
 {
-    m_xmmsClient->medialibGetId(url)([url, callback, this](const xmms2::Expected<int>& id)
+    m_xmmsClient->medialibGetId(url)([url, callback, this](const auto& id)
     {
         if (id.isError() || id.value() <= 0) {
             m_xmmsClient->medialibAddEntry(url);
-            m_xmmsClient->medialibGetId(url)([this, callback](const xmms2::Expected<int>& id)
+            m_xmmsClient->medialibGetId(url)([this, callback](const auto& id)
             {
                 callback(id);
             });
@@ -276,7 +276,7 @@ void FileSystemBrowser::invertSelectionWithoutDotDot(const KeyEvent& keyEvent)
 
 void FileSystemBrowser::selectByRegexpWithoutDotDot()
 {
-    auto resultCallback = [this](const std::string& pattern, LineEdit::Result result)
+    auto resultCallback = [this](const auto& pattern, auto result)
     {
         if (result == LineEdit::Result::Accepted) {
             selectItemsByRegExp(pattern);

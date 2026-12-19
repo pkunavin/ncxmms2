@@ -14,6 +14,8 @@
  *  GNU General Public License for more details.
  */
 
+#include <string_view>
+
 #include "Utils.h"
 #include "lib/StringRef.h"
 #include "lib/StringAlgo.h"
@@ -33,13 +35,13 @@ std::string ncxmms2::Utils::getTimeStringFromInt(int msec)
     return format("%d:%02d:%02d", hours, sec / 60 - 60 * hours, sec % 60);
 }
 
-Utils::FileType Utils::getFileType(const std::string& path)
+Utils::FileType Utils::getFileType(std::string_view path)
 {
-    const std::string::size_type dotPos = path.rfind('.');
-    if (dotPos == std::string::npos || dotPos + 1 >= path.size() || dotPos == 0)
+    const auto dotPos = path.rfind('.');
+    if (dotPos == std::string_view::npos || dotPos + 1 >= path.size() || dotPos == 0)
         return Utils::FileType::Unknown;
 
-    std::string suffix = path.substr(dotPos + 1);
+    std::string suffix(path.substr(dotPos + 1));
     toLowerAscii(&suffix);
 
     static const folly::sorted_vector_set<StringRef> playlistFileSuffixes
@@ -54,5 +56,5 @@ Utils::FileType Utils::getFileType(const std::string& path)
     if (playlistFileSuffixes.find(suffix.c_str()) != playlistFileSuffixes.end())
         return Utils::FileType::Playlist;
 
-     return Utils::FileType::Unknown;
+    return Utils::FileType::Unknown;
 }

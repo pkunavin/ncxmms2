@@ -23,7 +23,7 @@ using namespace ncxmms2;
 
 Palette::Palette()
 {
-    m_colors.reserve(ColorGroupsNumber * RoleUser);
+    m_colors.reserve(size_t(ColorGroupsNumber) * size_t(RoleUser));
 
     // Default colors
     setColor(Palette::GroupActive, Palette::RoleText,            ColorDefault);

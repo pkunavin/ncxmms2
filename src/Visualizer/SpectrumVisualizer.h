@@ -17,9 +17,10 @@
 #ifndef SPECTRUMVISUALIZER_H
 #define SPECTRUMVISUALIZER_H
 
+#include <array>
 #include <memory>
+#include <span>
 #include <string>
-#include <vector>
 
 #include "../lib/Colors.h"
 
@@ -74,19 +75,20 @@ private:
     int m_idleTicks;
     bool m_gotData;
 
-    std::vector<short> m_leftHistory;
-    std::vector<short> m_rightHistory;
-    std::vector<float> m_window;
-    std::vector<float> m_leftBarHeights;
-    std::vector<float> m_rightBarHeights;
-    std::vector<float> m_leftPeaks;
-    std::vector<float> m_rightPeaks;
-    std::vector<int> m_bandFirstBins;
-    std::vector<int> m_bandLastBins;
+    std::array<short, HistoryFrames> m_leftHistory{};
+    std::array<short, HistoryFrames> m_rightHistory{};
+    std::array<float, SpectrumFftSize> m_window{};
+    std::array<float, BandsNumber> m_leftBarHeights{};
+    std::array<float, BandsNumber> m_rightBarHeights{};
+    std::array<float, BandsNumber> m_leftPeaks{};
+    std::array<float, BandsNumber> m_rightPeaks{};
+    std::array<int, BandsNumber> m_bandFirstBins{};
+    std::array<int, BandsNumber> m_bandLastBins{};
 
-    void appendPcm(const short *pcm, int samples);
+    void appendPcm(std::span<const short> pcm);
     void updateBarHeights(bool newData);
-    void computeBandLevels(const short *samples, float *levels);
+    void computeBandLevels(std::span<const short, SpectrumFftSize> samples,
+                           std::span<float, BandsNumber> levels);
     bool hasVisibleBars() const;
     void drawBar(Painter& painter, int x, int y, int width, int height,
                  float level, float peak, Window *window) const;

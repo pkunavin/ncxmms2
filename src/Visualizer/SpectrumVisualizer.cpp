@@ -15,8 +15,12 @@
  */
 
 #include <algorithm>
+#include <array>
+#include <cassert>
 #include <cmath>
 #include <cstring>
+#include <numbers>
+#include <ranges>
 
 #include "SpectrumVisualizer.h"
 #include "../Settings.h"
@@ -38,21 +42,19 @@ enum
     RoleBarPeak
 };
 
-const float Pi = 3.14159265358979323846f;
+constexpr float Pi = std::numbers::pi_v<float>;
 
-const double BandFrequencies[] =
-{
+constexpr auto BandFrequencies = std::to_array<double>({
     20.0, 31.5, 50.0, 80.0, 125.0, 200.0, 315.0, 500.0,
     800.0, 1250.0, 2000.0, 3150.0, 5000.0, 8000.0, 12500.0, 20000.0
-};
-const int BandFrequenciesNumber = sizeof(BandFrequencies) / sizeof(BandFrequencies[0]);
+});
+const int BandFrequenciesNumber = static_cast<int>(BandFrequencies.size());
 
-const float SpectrumDynamicRangeDb = 60.0f;
+constexpr float SpectrumDynamicRangeDb = 60.0f;
 
-const char32_t FullBlock = 0x2588; // █
-const char32_t PeakMarker = 0x2500; // ─
-const char32_t PartialBlocks[] =
-{
+constexpr char32_t FullBlock = 0x2588; // █
+constexpr char32_t PeakMarker = 0x2500; // ─
+constexpr auto PartialBlocks = std::to_array<char32_t>({
     0,
     0x2581, // ▁
     0x2582, // ▂
@@ -61,11 +63,14 @@ const char32_t PartialBlocks[] =
     0x2585, // ▅
     0x2586, // ▆
     0x2587  // ▇
-};
+});
 
 // In-place radix-2 Cooley-Tukey FFT.
-void fft(float *real, float *imag, int n)
+void fft(std::span<float> real, std::span<float> imag)
 {
+    assert(real.size() == imag.size());
+    const int n = static_cast<int>(real.size());
+
     for (int i = 1, j = 0; i < n; ++i) {
         int bit = n >> 1;
         for (; j & bit; bit >>= 1)
@@ -117,28 +122,13 @@ SpectrumVisualizer::SpectrumVisualizer(const std::string& ipcPath) :
     m_idleTicks(0),
     m_gotData(false)
 {
-    if (m_fps < 1)
-        m_fps = 1;
-    else if (m_fps > 120)
-        m_fps = 120;
+    m_fps = std::clamp(m_fps, 1, 120);
+    m_peakFalloff = std::max(0.0f, m_peakFalloff);
 
-    if (m_peakFalloff < 0.0f)
-        m_peakFalloff = 0.0f;
-
-    m_leftHistory.assign(HistoryFrames, short(0));
-    m_rightHistory.assign(HistoryFrames, short(0));
-    m_leftBarHeights.assign(BandsNumber, 0.0f);
-    m_rightBarHeights.assign(BandsNumber, 0.0f);
-    m_leftPeaks.assign(BandsNumber, 0.0f);
-    m_rightPeaks.assign(BandsNumber, 0.0f);
-
-    m_window.resize(SpectrumFftSize);
     for (int i = 0; i < SpectrumFftSize; ++i) {
-        m_window[i] = 0.5f - 0.5f * std::cos(2.0f * Pi * i / SpectrumFftSize);
+        m_window[i] = 0.5f - 0.5f * std::cos(2.0f * Pi * i / static_cast<float>(SpectrumFftSize));
     }
 
-    m_bandFirstBins.resize(BandsNumber);
-    m_bandLastBins.resize(BandsNumber);
     const double nyquist = 44100 / 2.0;
     for (int band = 0; band < BandsNumber; ++band) {
         const double center = BandFrequencies[band];
@@ -149,15 +139,16 @@ SpectrumVisualizer::SpectrumVisualizer(const std::string& ipcPath) :
                             ? nyquist
                             : std::sqrt(center * BandFrequencies[band + 1]);
 
-        int firstBin = int(std::ceil(low * SpectrumFftSize / 44100));
-        int lastBin = int(std::ceil(high * SpectrumFftSize / 44100)) - 1;
+        int firstBin = int(std::ceil(low * static_cast<double>(SpectrumFftSize) / 44100));
+        int lastBin = int(std::ceil(high * static_cast<double>(SpectrumFftSize) / 44100)) - 1;
 
         firstBin = std::max(1, firstBin);
         lastBin = std::min(SpectrumBins - 1, lastBin);
 
         if (lastBin < firstBin) {
-            int nearestBin = int(std::round(center * SpectrumFftSize / 44100));
-            nearestBin = std::max(1, std::min(SpectrumBins - 1, nearestBin));
+            const int nearestBin = std::clamp(
+                int(std::round(center * static_cast<double>(SpectrumFftSize) / 44100)),
+                1, SpectrumBins - 1);
             firstBin = nearestBin;
             lastBin = nearestBin;
         }
@@ -205,12 +196,12 @@ bool SpectrumVisualizer::isStarted() const
 
 void SpectrumVisualizer::reset()
 {
-    std::fill(m_leftHistory.begin(), m_leftHistory.end(), short(0));
-    std::fill(m_rightHistory.begin(), m_rightHistory.end(), short(0));
-    std::fill(m_leftBarHeights.begin(), m_leftBarHeights.end(), 0.0f);
-    std::fill(m_rightBarHeights.begin(), m_rightBarHeights.end(), 0.0f);
-    std::fill(m_leftPeaks.begin(), m_leftPeaks.end(), 0.0f);
-    std::fill(m_rightPeaks.begin(), m_rightPeaks.end(), 0.0f);
+    std::ranges::fill(m_leftHistory, short(0));
+    std::ranges::fill(m_rightHistory, short(0));
+    std::ranges::fill(m_leftBarHeights, 0.0f);
+    std::ranges::fill(m_rightBarHeights, 0.0f);
+    std::ranges::fill(m_leftPeaks, 0.0f);
+    std::ranges::fill(m_rightPeaks, 0.0f);
     m_idleTicks = 0;
     m_gotData = false;
 }
@@ -229,7 +220,8 @@ bool SpectrumVisualizer::update()
         if (read == 0)
             break;
 
-        appendPcm(chunk, std::min(read, int(PcmSamples)));
+        const int used = std::min(read, int(PcmSamples));
+        appendPcm(std::span<const short>(chunk, static_cast<std::size_t>(used)));
         newData = true;
     }
 
@@ -268,17 +260,19 @@ const std::string& SpectrumVisualizer::error() const
     return m_client->lastError();
 }
 
-void SpectrumVisualizer::appendPcm(const short *pcm, int samples)
+void SpectrumVisualizer::appendPcm(std::span<const short> pcm)
 {
-    const int frames = samples / 2;
+    const int frames = static_cast<int>(pcm.size()) / 2;
     if (frames <= 0)
         return;
 
     if (frames >= HistoryFrames) {
         const int offset = frames - HistoryFrames;
-        std::copy(pcm + offset, pcm + offset + HistoryFrames, m_leftHistory.begin());
-        std::copy(pcm + frames + offset, pcm + frames + offset + HistoryFrames,
-                  m_rightHistory.begin());
+        std::ranges::copy(pcm.data() + offset, pcm.data() + offset + HistoryFrames,
+                          m_leftHistory.begin());
+        std::ranges::copy(pcm.data() + frames + offset,
+                          pcm.data() + frames + offset + HistoryFrames,
+                          m_rightHistory.begin());
         return;
     }
 
@@ -287,18 +281,19 @@ void SpectrumVisualizer::appendPcm(const short *pcm, int samples)
                  keep * sizeof(short));
     std::memmove(m_rightHistory.data(), m_rightHistory.data() + frames,
                  keep * sizeof(short));
-    std::copy(pcm, pcm + frames, m_leftHistory.begin() + keep);
-    std::copy(pcm + frames, pcm + 2 * frames, m_rightHistory.begin() + keep);
+    std::ranges::copy(pcm.data(), pcm.data() + frames, m_leftHistory.begin() + keep);
+    std::ranges::copy(pcm.data() + frames, pcm.data() + 2 * frames,
+                      m_rightHistory.begin() + keep);
 }
 
 void SpectrumVisualizer::updateBarHeights(bool newData)
 {
-    float leftTargets[BandsNumber] = {0.0f};
-    float rightTargets[BandsNumber] = {0.0f};
+    std::array<float, BandsNumber> leftTargets{};
+    std::array<float, BandsNumber> rightTargets{};
 
     if (newData) {
-        computeBandLevels(m_leftHistory.data(), leftTargets);
-        computeBandLevels(m_rightHistory.data(), rightTargets);
+        computeBandLevels(m_leftHistory, leftTargets);
+        computeBandLevels(m_rightHistory, rightTargets);
     }
 
     const float falloff = std::max(0.02f, 2.5f / m_fps);
@@ -331,23 +326,24 @@ void SpectrumVisualizer::updateBarHeights(bool newData)
     }
 }
 
-void SpectrumVisualizer::computeBandLevels(const short *samples, float *levels)
+void SpectrumVisualizer::computeBandLevels(std::span<const short, SpectrumFftSize> samples,
+                                           std::span<float, BandsNumber> levels)
 {
-    float fftReal[SpectrumFftSize];
-    float fftImag[SpectrumFftSize];
+    std::array<float, SpectrumFftSize> fftReal{};
+    std::array<float, SpectrumFftSize> fftImag{};
 
     for (int i = 0; i < SpectrumFftSize; ++i) {
         fftReal[i] = samples[i] / 32768.0f * m_window[i];
         fftImag[i] = 0.0f;
     }
 
-    fft(fftReal, fftImag, SpectrumFftSize);
+    fft(fftReal, fftImag);
 
-    float magnitudes[SpectrumBins];
+    std::array<float, SpectrumBins> magnitudes{};
     for (int bin = 0; bin < SpectrumBins; ++bin) {
         magnitudes[bin] = 2.0f * std::sqrt(fftReal[bin] * fftReal[bin]
                                          + fftImag[bin] * fftImag[bin])
-                          / SpectrumFftSize;
+                          / static_cast<float>(SpectrumFftSize);
     }
 
     for (int band = 0; band < BandsNumber; ++band) {
@@ -360,23 +356,22 @@ void SpectrumVisualizer::computeBandLevels(const short *samples, float *levels)
             levels[band] = 0.0f;
         } else {
             const float db = 20.0f * std::log10(amplitude);
-            levels[band] = std::min(1.0f, std::max(0.0f,
-                                                   (db + SpectrumDynamicRangeDb)
-                                                   / SpectrumDynamicRangeDb));
+            levels[band] = std::clamp((db + SpectrumDynamicRangeDb)
+                                      / SpectrumDynamicRangeDb, 0.0f, 1.0f);
         }
     }
 }
 
 bool SpectrumVisualizer::hasVisibleBars() const
 {
-    return std::any_of(m_leftBarHeights.begin(), m_leftBarHeights.end(),
-                       [](float level) {return level > 0.0f;})
-        || std::any_of(m_rightBarHeights.begin(), m_rightBarHeights.end(),
-                       [](float level) {return level > 0.0f;})
-        || std::any_of(m_leftPeaks.begin(), m_leftPeaks.end(),
-                       [](float level) {return level > 0.0f;})
-        || std::any_of(m_rightPeaks.begin(), m_rightPeaks.end(),
-                       [](float level) {return level > 0.0f;});
+    return std::ranges::any_of(m_leftBarHeights,
+                               [](float level) {return level > 0.0f;})
+        || std::ranges::any_of(m_rightBarHeights,
+                               [](float level) {return level > 0.0f;})
+        || std::ranges::any_of(m_leftPeaks,
+                               [](float level) {return level > 0.0f;})
+        || std::ranges::any_of(m_rightPeaks,
+                               [](float level) {return level > 0.0f;});
 }
 
 void SpectrumVisualizer::paint(Painter& painter, Window *window,

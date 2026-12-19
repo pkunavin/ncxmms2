@@ -15,6 +15,7 @@
  */
 
 #include <assert.h>
+#include <memory>
 
 #include "SongsListModel.h"
 #include "../StatusArea/StatusArea.h"
@@ -34,7 +35,7 @@ SongsListModel::SongsListModel(xmms2::Client *xmmsClient, Object *parent) :
 
 void SongsListModel::setAlbum(xmms2::Collection albumsColl, const std::string& album)
 {
-    m_albumsColl = make_unique<xmms2::Collection>(std::move(albumsColl));
+    m_albumsColl = std::make_unique<xmms2::Collection>(std::move(albumsColl));
     m_album = album;
     refresh();
 }

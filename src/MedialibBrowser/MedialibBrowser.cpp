@@ -70,7 +70,7 @@ MedialibBrowser::MedialibBrowser(xmms2::Client *xmmsClient, const Rectangle& rec
 
     // This will reload the whole medialib on adding new medialib entry.
     // TODO: Can it be done in a more clever way?
-    m_xmmsClient->medialibEntryAdded_Connect([this](const xmms2::Expected<int>& id)
+    m_xmmsClient->medialibEntryAdded_Connect([this](const auto& id)
     {
         NCXMMS2_UNUSED(id);
         m_primaryTagListView->model()->refresh();
@@ -205,7 +205,7 @@ void MedialibBrowser::showEvent()
 
 void MedialibBrowser::askPrimaryListViewTag()
 {
-    auto resultCallback = [this](const std::string& ans, LineEdit::Result result)
+    auto resultCallback = [this](const auto& ans, auto result)
     {
         if (result != LineEdit::Result::Accepted || ans.empty())
             return;
@@ -361,7 +361,7 @@ void MedialibBrowser::activePlaylistPlayAlbumColl(const xmms2::Collection& songs
                                                   const std::vector<std::string>& sortingOrder)
 {
     m_xmmsClient->collectionQueryInfos(songs, {"id"}, sortingOrder)(
-    [this](const xmms2::Expected<xmms2::List<xmms2::Dict>>& list)
+    [this](const auto& list)
     {
         if (list.isError()) {
             NCXMMS2_LOG_ERROR("%s", list.error());
@@ -391,7 +391,7 @@ void MedialibBrowser::activePlaylistAddAlbumColl(const xmms2::Collection& songs,
                                                  const std::vector<std::string>& sortingOrder)
 {
     m_xmmsClient->collectionQueryInfos(songs, {"id"}, sortingOrder)(
-    [this](const xmms2::Expected<xmms2::List<xmms2::Dict>>& list)
+    [this](const auto& list)
     {
         if (list.isError()) {
             NCXMMS2_LOG_ERROR("%s", list.error());
@@ -421,7 +421,7 @@ void MedialibBrowser::activePlaylistPlayByPrimaryTag(int item)
     const std::vector<std::string>& groupBy = fetch;
     
     m_xmmsClient->collectionQueryInfos(albumsColl, fetch, albumsModel->sortingOrder(), groupBy)(
-    [=](const xmms2::Expected<xmms2::List<xmms2::Dict>>& list)
+    [this, primaryTag, primaryTagValue](const auto& list)
     {
         if (list.isError()) {
             NCXMMS2_LOG_ERROR("%s", list.error());

@@ -54,7 +54,7 @@ std::string Dir::protocol() const
 
 Dir& Dir::cd(const std::string& dir)
 {
-    const size_t protocolSeparatorPos = dir.find(dirProtocolSeparator);
+    const auto protocolSeparatorPos = dir.find(dirProtocolSeparator);
     const char *path;
     if (protocolSeparatorPos != std::string::npos) {
         m_protocol = dir.substr(0, protocolSeparatorPos);

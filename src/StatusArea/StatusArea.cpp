@@ -68,13 +68,13 @@ StatusArea::StatusArea(xmms2::Client *xmmsClient, int xPos, int yPos, int cols, 
     xmmsClient->playbackGetPlaytime()(&StatusArea::getPlaytime, this);
     xmmsClient->playbackPlaytimeChanged_Connect(&StatusArea::getPlaytime, this);
     
-    m_playbackProgressBar->progressChangeRequested_Connect([xmmsClient](int value){
+    m_playbackProgressBar->progressChangeRequested_Connect([xmmsClient](auto value){
         xmmsClient->playbackSeekMs(value);
     });
     
     
     auto *playbackStatusWin = static_cast<PlaybackStatusWindow*>(m_stackedWindow->window(StackedPlaybackStatusWindow));
-    playbackStatusWin->currentSongChanged_Connect([this](const Song& song)
+    playbackStatusWin->currentSongChanged_Connect([this](const auto& song)
     {
         m_playbackProgressBar->setMaxValue(song.duration());
     });
@@ -121,7 +121,7 @@ void StatusArea::_askQuestion(const std::string& question,
                               const LineEdit::ResultCallback& answerCallback,
                               const std::string& initialAnswer)
 {
-    auto resultCallback = [answerCallback, this](const std::string& answer, LineEdit::Result result)
+    auto resultCallback = [answerCallback, this](const auto& answer, auto result)
     {
         m_stackedWindow->setCurrentIndex(StackedPlaybackStatusWindow);
         if (answerCallback)
