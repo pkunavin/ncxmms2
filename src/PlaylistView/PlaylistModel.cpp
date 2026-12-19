@@ -250,7 +250,7 @@ void PlaylistModel::handleSongInfoUpdate(const xmms2::Expected<int>& id)
         return;
     }
     
-    if (m_songInfos.find(*id) != m_songInfos.end()) {
+    if (m_songInfos.contains(*id)) {
         m_xmmsClient->medialibGetInfo(*id)(&PlaylistModel::getSongInfo, this, -1, std::placeholders::_1);
     }
 }

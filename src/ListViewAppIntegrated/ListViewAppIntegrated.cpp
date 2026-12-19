@@ -45,7 +45,7 @@ void ListViewAppIntegrated::keyPressedEvent(const KeyEvent& keyEvent)
 
         case '+': // Select be regexp
         {
-            auto resultCallback = [this](const std::string& pattern, LineEdit::Result result)
+            auto resultCallback = [this](const auto& pattern, auto result)
             {
                 if (result == LineEdit::Result::Accepted) {
                     selectItemsByRegExp(pattern);
@@ -58,7 +58,7 @@ void ListViewAppIntegrated::keyPressedEvent(const KeyEvent& keyEvent)
 
         case '\\': // Unselect be regexp
         {
-            auto resultCallback = [this](const std::string& pattern, LineEdit::Result result)
+            auto resultCallback = [this](const auto& pattern, auto result)
             {
                 if (result == LineEdit::Result::Accepted) {
                     unselectItemsByRegExp(pattern);

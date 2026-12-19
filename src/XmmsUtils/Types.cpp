@@ -376,7 +376,7 @@ std::string xmms2::decodeUrl(const char *url)
 std::string xmms2::getFileNameFromUrl(const std::string& url)
 {
     std::string fileName;
-    const std::string::size_type slashPos = url.rfind('/');
+    const auto slashPos = url.rfind('/');
     if (!(slashPos == std::string::npos || slashPos + 1 >= url.size()))
         fileName = url.substr(slashPos + 1);
     return fileName;

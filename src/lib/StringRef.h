@@ -17,6 +17,7 @@
 #ifndef STRINGREF_H
 #define STRINGREF_H
 
+#include <compare>
 #include <cstring>
 
 namespace ncxmms2 {
@@ -47,14 +48,9 @@ inline bool operator==(const StringRef& lhs, const StringRef& rhs)
     return std::strcmp(lhs.c_str(), rhs.c_str()) == 0;
 }
 
-inline bool operator<(const StringRef& lhs, const StringRef& rhs)
+inline std::strong_ordering operator<=>(const StringRef& lhs, const StringRef& rhs)
 {
-    return std::strcmp(lhs.c_str(), rhs.c_str()) < 0;
-}
-
-inline bool operator>(const StringRef& lhs, const StringRef& rhs)
-{
-    return std::strcmp(lhs.c_str(), rhs.c_str()) > 0;
+    return std::strcmp(lhs.c_str(), rhs.c_str()) <=> 0;
 }
 
 } // ncxmms2

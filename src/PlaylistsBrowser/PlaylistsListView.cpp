@@ -84,7 +84,7 @@ void PlaylistsListView::keyPressedEvent(const KeyEvent& keyEvent)
 
         case Hotkeys::Screens::PlaylistsBrowser::CreateNewPlaylist:
         {
-            auto resultCallback = [this](const std::string& playlist, LineEdit::Result result)
+            auto resultCallback = [this](const auto& playlist, auto result)
             {
                 if (result == LineEdit::Result::Accepted)
                     createPlaylist(playlist);
@@ -97,7 +97,7 @@ void PlaylistsListView::keyPressedEvent(const KeyEvent& keyEvent)
         case Hotkeys::Screens::PlaylistsBrowser::RenamePlaylist:
         {
             const std::string playlist = plsModel->playlist(currentItem());
-            auto resultCallback = [this, playlist](const std::string& newName, LineEdit::Result result)
+            auto resultCallback = [this, playlist](const auto& newName, auto result)
             {
                 if (result == LineEdit::Result::Accepted)
                     renamePlaylist(playlist, newName);

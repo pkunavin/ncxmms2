@@ -35,7 +35,7 @@ public:
     
     bool isRootPath() const;
 
-    bool operator==(const Dir& other)
+    bool operator==(const Dir& other) const
     {
         return m_path == other.m_path && m_protocol == other.m_protocol;
     }

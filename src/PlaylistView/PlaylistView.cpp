@@ -90,7 +90,7 @@ void PlaylistView::keyPressedEvent(const KeyEvent& keyEvent)
             
         case Hotkeys::PlaylistView::AddFileOrDirectory:
         {
-            auto resultCallback = [this](const std::string& path, LineEdit::Result result)
+            auto resultCallback = [this](const auto& path, auto result)
             {
                 if (result == LineEdit::Result::Accepted)
                     addPath(path);
@@ -101,7 +101,7 @@ void PlaylistView::keyPressedEvent(const KeyEvent& keyEvent)
 
         case Hotkeys::PlaylistView::AddUrl:
         {
-            auto resultCallback = [this](const std::string& url, LineEdit::Result result)
+            auto resultCallback = [this](const auto& url, auto result)
             {
                 if (result == LineEdit::Result::Accepted)
                     addUrl(url);
@@ -163,7 +163,7 @@ void PlaylistView::addFile(const std::string& path)
 {
     PlaylistModel *plsModel = static_cast<PlaylistModel*>(model());
 
-    const std::string::size_type slashPos = path.rfind('/');
+    const auto slashPos = path.rfind('/');
     const std::string fileName = slashPos != std::string::npos
                                  ? path.substr(slashPos + 1)
                                  : path;
@@ -204,7 +204,7 @@ void PlaylistView::selectSongsByRegExp()
     // We can't use selectItemsByRegExp here, because it matches ListModelItemData::text,
     // but for PlaylistModel its value doesn't correspond to what actually displyed, as
     // it uses SongDisplayFormatParser for this job.
-    auto resultCallback = [this](const std::string& pattern, LineEdit::Result result)
+    auto resultCallback = [this](const auto& pattern, auto result)
     {
         if (result == LineEdit::Result::Accepted) {
             GRegex *regex = g_regex_new(pattern.c_str(), G_REGEX_OPTIMIZE,
@@ -228,7 +228,7 @@ void PlaylistView::selectSongsByRegExp()
 void PlaylistView::unselectSongsByRegExp()
 {
     // The same story here...
-    auto resultCallback = [this](const std::string& pattern, LineEdit::Result result)
+    auto resultCallback = [this](const auto& pattern, auto result)
     {
         if (result == LineEdit::Result::Accepted) {
             GRegex *regex = g_regex_new(pattern.c_str(), G_REGEX_OPTIMIZE,

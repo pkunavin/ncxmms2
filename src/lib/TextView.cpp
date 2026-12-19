@@ -16,6 +16,7 @@
 
 #include <vector>
 #include <algorithm>
+#include <memory>
 #include <cstdint>
 #include <stack>
 #include <glib.h>
@@ -559,7 +560,7 @@ void TextViewPrivate::htmlCompilerAppendLine(TextViewPrivate::HtmlCompilerState 
 void TextViewPrivate::htmlCompilerAppendTextChunk(TextViewPrivate::HtmlCompilerState *state)
 {
     if (state->lastTextChunk) {
-        state->lastTextChunk->next = make_unique<TextChunk>(state);
+        state->lastTextChunk->next = std::make_unique<TextChunk>(state);
         state->lastTextChunk = state->lastTextChunk->next.get();
     } else {
         htmlCompilerAppendLine(state);

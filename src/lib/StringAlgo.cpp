@@ -14,26 +14,32 @@
  *  GNU General Public License for more details.
  */
 
+#include <algorithm>
+
 #include "StringAlgo.h"
 
 namespace ncxmms2 {
 
+namespace {
+
+constexpr char toLowerAsciiChar(char ch) noexcept
+{
+    return ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch + ('a' - 'A')) : ch;
+}
+
+} // namespace
+
 void toLowerAscii(char *str)
 {
     while (*str) {
-        *str = g_ascii_tolower(*str);
+        *str = toLowerAsciiChar(*str);
         ++str;
     }
 }
 
 void toLowerAscii(std::string *str)
 {
-    auto begin = str->begin();
-    auto end = str->end();
-    while (begin != end) {
-        *begin = g_ascii_tolower(*begin);
-        ++begin;
-    }
+    std::ranges::transform(*str, str->begin(), toLowerAsciiChar);
 }
 
 } // ncxmms2

@@ -416,7 +416,7 @@ xmms2::VoidResult xmms2::Client::playlistAddIdList(const std::string& playlist, 
 void xmms2::Client::playlistAddPlaylistFile(const std::string& playlist, const std::string& file)
 {
     CLIENT_CHECK_CONNECTION;
-    collectionGetIdListFromPlaylistFile(file)([playlist, this](const Expected<Collection>& idlist){
+    collectionGetIdListFromPlaylistFile(file)([playlist, this](const auto& idlist){
         if (idlist.isValid())
             playlistAddIdList(playlist, idlist.value());
     });
@@ -589,7 +589,7 @@ bool xmms2::Client::isConfigLoaded() const
 
 bool xmms2::Client::configHasValue(const std::string& key) const
 {
-    return d->m_config.find(key) != d->m_config.end();
+    return d->m_config.contains(key);
 }
 
 const std::string& xmms2::Client::configValue(const std::string& key) const
